@@ -165,8 +165,7 @@ sources are in [third_party/README.md](third_party/README.md).
 The examples and sample programs were written for this project and contain no real
 people's data.
 
-Claude, an AI, wrote the code while the app was being built. The finished app does not
-use an AI. [CONTRIBUTIONS.md](CONTRIBUTIONS.md) says who did
+ [CONTRIBUTIONS.md](CONTRIBUTIONS.md) says who did
 what, [DEVLOG.md](DEVLOG.md) says what happened along the way, and
 [docs/initial-plan.md](docs/initial-plan.md) is the plan from before the first line
 of code.
