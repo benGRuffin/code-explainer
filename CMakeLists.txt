@@ -23,6 +23,7 @@ endif()
 add_library(explainer_core STATIC
     src/lexer.cpp
     src/parser.cpp
+    src/cfg.cpp
 )
 target_include_directories(explainer_core PUBLIC src)
 # SYSTEM hides warnings from third-party code.
@@ -37,6 +38,9 @@ enable_testing()
 add_executable(all_tests
     tests/test_main.cpp
     tests/test_parser.cpp
+    tests/test_cfg.cpp
 )
 target_link_libraries(all_tests PRIVATE explainer_core)
+# Where the tests find tests/samples.
+target_compile_definitions(all_tests PRIVATE PROJECT_DIR="${CMAKE_SOURCE_DIR}")
 add_test(NAME all_tests COMMAND all_tests)
