@@ -118,8 +118,6 @@ h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-s
 /* ---- code ---- */
 #editor-box { flex: 1; min-height: 0; }
 .CodeMirror { height: 100%; color: var(--ink); font: 15px/1.6 var(--code-font); }
-/* Some code fonts draw >= as one symbol. The page must show what was typed. */
-.CodeMirror pre.CodeMirror-line, code, h3 { font-variant-ligatures: none; }
 .CodeMirror-linenumber { color: var(--soft-ink); }
 .CodeMirror .lit { background: var(--marker); }
 .CodeMirror .wrong { background: var(--bad-paper); box-shadow: inset 4px 0 var(--bad); }
@@ -190,6 +188,10 @@ h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-s
 .picture .node.unreachable :is(rect, polygon, path) { stroke: var(--bad) !important; stroke-dasharray: 3 4; fill: var(--bad-paper) !important; }
 .picture .node.lit :is(rect, polygon, path) { fill: var(--marker) !important; stroke-width: 3px !important; }
 .picture .node:focus-visible { outline: 3px solid var(--action); }
+
+/* Some code fonts draw >= as one symbol. The page must show what was typed. This
+   comes after the "font" rules above, because each of those resets the setting. */
+.CodeMirror pre.CodeMirror-line, #walk code, .map h3, code { font-variant-ligatures: none; }
 
 /* ---- smaller windows ---- */
 @media (max-width: 1150px) {
