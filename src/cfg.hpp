@@ -47,8 +47,6 @@ struct Graph {
     static constexpr int kEnd = 1;
 
     std::string name; // "Main program", "area" or "Shape.area"
-    int firstLine = 0;
-    int lastLine = 0;
     std::vector<Node> nodes;
     std::vector<std::vector<Edge>> edges; // edges[i] leave nodes[i]
 };
