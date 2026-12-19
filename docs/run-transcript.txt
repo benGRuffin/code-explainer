@@ -2,26 +2,26 @@ PS> .\cmake-build-debug\all_tests.exe
 [doctest] doctest version is "2.5.3"
 [doctest] run with "--help" for options
 ===============================================================================
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:139:
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:138:
 TEST CASE:  speed: a 50-line function takes far less than 5 seconds
 
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:144: MESSAGE: 50-line function: 4.8668 ms
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:143: MESSAGE: 50-line function: 4.7075 ms
 
 ===============================================================================
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:147:
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:146:
 TEST CASE:  speed: twice the code takes about twice the time
 
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:156: MESSAGE: 250 lines: 18.7106 ms
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:155: MESSAGE: 250 lines: 17.6916 ms
 
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:156: MESSAGE: 500 lines: 41.2278 ms
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:155: MESSAGE: 500 lines: 34.755 ms
 
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:156: MESSAGE: 1000 lines: 85.5591 ms
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:155: MESSAGE: 1000 lines: 69.7754 ms
 
-C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:156: MESSAGE: 2000 lines: 166.37 ms
+C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_api.cpp:155: MESSAGE: 2000 lines: 142.82 ms
 
 ===============================================================================
-[doctest] test cases:    72 |    72 passed | 0 failed | 0 skipped
-[doctest] assertions: 13291 | 13291 passed | 0 failed |
+[doctest] test cases:    70 |    70 passed | 0 failed | 0 skipped
+[doctest] assertions: 13609 | 13609 passed | 0 failed |
 [doctest] Status: SUCCESS!
 
 PS> .\cmake-build-debug\all_tests.exe -s -tc="graph 1*,analysis 9*"
@@ -51,10 +51,9 @@ C:/Users/Benjamin/CLionProjects/code-explainer/tests/test_cfg.cpp:21: SUCCESS: C
   values: CHECK( {1 -> 2, 2 -False-> 5, 2 -True-> 3, 3 -> Merge, 5 -> Merge, 6 -> End, Merge -> 6, Start -> 1} == {1 -> 2, 2 -False-> 5, 2 -True-> 3, 3 -> Merge, 5 -> Merge, 6 -> End, Merge -> 6, Start -> 1} )
 
 ===============================================================================
-[doctest] test cases: 2 | 2 passed | 0 failed | 70 skipped
+[doctest] test cases: 2 | 2 passed | 0 failed | 68 skipped
 [doctest] assertions: 5 | 5 passed | 0 failed |
 [doctest] Status: SUCCESS!
 
 PS> .\cmake-build-debug\code_explainer.exe --port abc
 Usage: code_explainer [--port NUMBER]
-

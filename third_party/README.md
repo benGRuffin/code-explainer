@@ -12,6 +12,3 @@ is downloaded when you build.
 | Mermaid | 13.0.0 | MIT | https://github.com/mermaid-js/mermaid | `web/vendor/mermaid/` |
 
 None of these files were changed. Each folder has the library's license.
-
-The app also runs the `curl` program for AI explanations. It comes with Windows 10
-and 11.
