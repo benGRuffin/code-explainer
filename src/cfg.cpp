@@ -77,6 +77,12 @@ private:
         }
     }
 
+    // An `else:` line has no node of its own, so it leads to the test it belongs
+    // to. Call this after drawing the body: in `else: x = 1`, x = 1 owns the line.
+    void linkElse(const Stmt& s, int test) {
+        if (s.elseLine > 0) chart_.nodeOfLine.emplace(s.elseLine, NodeRef{index_, test});
+    }
+
     void connect(const LooseEnds& ends, int to) {
         for (const LooseEnd& end : ends) graph_.edges[end.from].push_back({to, end.label});
     }
@@ -149,8 +155,8 @@ private:
             append(block(c.body, branch(test, "True", c.facts.constant != false)));
             in = branch(test, "False", c.facts.constant != true);
         }
-        if (s.elseLine > 0) chart_.nodeOfLine.emplace(s.elseLine, NodeRef{index_, test});
         append(block(s.orelse, in));
+        linkElse(s, test);
         if (out.size() < 2) return out;  // only one way on, so nothing to merge
 
         const int merge = add(NodeKind::Merge, "", {});
@@ -172,8 +178,8 @@ private:
 
         LooseEnds out = branch(header, isFor ? "done" : "False", constant != true);
         if (s.elseLine > 0) {  // runs when the loop finishes, but not after `break`
-            chart_.nodeOfLine.emplace(s.elseLine, NodeRef{index_, header});
             out = block(s.orelse, out);
+            linkElse(s, header);
         }
         out.insert(out.end(), breaks.begin(), breaks.end());
         return out;
@@ -185,7 +191,6 @@ private:
         drawFunction(chart_, prefix_, s);
         return {{addAfter(in, NodeKind::Define, "define " + s.name, s.header, s.facts), ""}};
     }
-
 
     // The code in a class body runs once, when the class is made, so it is drawn
     // with the code around it. Each method gets a graph of its own.

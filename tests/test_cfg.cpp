@@ -202,3 +202,16 @@ TEST_CASE("lines: every line of code has exactly one node, in every sample") {
         }
     }
 }
+
+TEST_CASE("regression: a statement on the same line as 'else:' owns that line") {
+    const auto chart = chartOf("if a: b = 1\nelse: c = 2\nwhile a: a = 0\nelse: d = 3\n");
+    std::vector<int> lines;
+    for (const ce::CodeLine& l : chart.lines) lines.push_back(l.line);
+    CHECK(lines == std::vector<int>{1, 2, 3, 4});
+    const auto textOf = [&](int line) {
+        const ce::NodeRef ref = chart.nodeOfLine.at(line);
+        return chart.graphs[ref.graph].nodes[ref.node].text;
+    };
+    CHECK(textOf(2) == "c = 2");
+    CHECK(textOf(4) == "d = 3");
+}

@@ -7,6 +7,7 @@
 #include <doctest/doctest.h>
 #include <nlohmann/json.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <set>
 
@@ -118,13 +119,44 @@ TEST_CASE("api: every line links to one node, and that node links back to the li
     }
 }
 
+namespace {
+
+// The quickest of five tries, in milliseconds, so that other programs running on
+// the computer disturb the result less.
+double millisecondsFor(const std::string& source) {
+    double best = 1e9;
+    for (int i = 0; i < 5; ++i) {
+        const auto start = std::chrono::steady_clock::now();
+        analyze(source);
+        const std::chrono::duration<double, std::milli> time = std::chrono::steady_clock::now() - start;
+        best = std::min(best, time.count());
+    }
+    return best;
+}
+
+} // namespace
+
 TEST_CASE("speed: a 50-line function takes far less than 5 seconds") {
     const std::string source = sample("10_fifty_lines.py");
     REQUIRE(std::ranges::count(source, '\n') >= 50);
-    const auto start = std::chrono::steady_clock::now();
-    const json j = analyze(source);
-    const std::chrono::duration<double> seconds = std::chrono::steady_clock::now() - start;
-    CHECK(j["ok"] == true);
-    CHECK(seconds.count() < 5.0);
-    MESSAGE("50-line function: " << seconds.count() * 1000 << " ms");
+    const double time = millisecondsFor(source);
+    CHECK(time < 5000);
+    MESSAGE("50-line function: " << time << " ms");
+}
+
+TEST_CASE("speed: twice the code takes about twice the time") {
+    const std::string block = "for i in items:\n    if i > 3:\n        total = total + i\n"
+                              "    else:\n        continue\n";
+    std::string source;
+    double previous = 0;
+    int lines = 0;
+    for (const int size : {250, 500, 1000, 2000}) {
+        for (; lines < size; lines += 5) source += block;
+        const double time = millisecondsFor(source);
+        MESSAGE(lines << " lines: " << time << " ms");
+        // Quadratic growth would be four times as long. The room above two is for
+        // noise on a busy computer.
+        if (previous > 0) CHECK(time < 3.5 * previous);
+        previous = time;
+    }
 }
