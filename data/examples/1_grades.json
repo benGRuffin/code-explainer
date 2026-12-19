@@ -1,0 +1,101 @@
+{
+  "title": "Grades: if, elif and a loop",
+  "beginner": {
+    "summary": "This program goes through a list of test scores. It prints a comment about each score and then prints the average.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Makes a list, which is several values kept in order under one name. This one holds four test scores."
+      },
+      {
+        "line": 2,
+        "explanation": "Starts a running total at 0. Each score will be added to it."
+      },
+      {
+        "line": 4,
+        "explanation": "Starts a loop, which repeats the indented lines below. Each time around, `score` is the next number in the list."
+      },
+      {
+        "line": 5,
+        "explanation": "Adds the current score to the running total."
+      },
+      {
+        "line": 6,
+        "explanation": "Asks a yes-or-no question: is this score 90 or more? If yes, the line below runs."
+      },
+      {
+        "line": 7,
+        "explanation": "Prints the score and says it is an A. Then the program skips the other choices."
+      },
+      {
+        "line": 8,
+        "explanation": "If the score was not an A, this asks a second question: is it 80 or more?"
+      },
+      {
+        "line": 9,
+        "explanation": "Prints the score and says it is a B."
+      },
+      {
+        "line": 11,
+        "explanation": "Runs when both questions were answered no, so the score is below 80."
+      },
+      {
+        "line": 13,
+        "explanation": "The loop is finished. This divides the total by how many scores there are, which gives the average."
+      },
+      {
+        "line": 14,
+        "explanation": "Prints the average with a label in front."
+      }
+    ]
+  },
+  "technical": {
+    "summary": "Iterates over a fixed list of scores, accumulating a sum and classifying each value with an if/elif/else chain, then prints the arithmetic mean.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Binds `scores` to a list of four ints. The list is never changed after this."
+      },
+      {
+        "line": 2,
+        "explanation": "Initializes the accumulator. It must exist before the loop, because line 5 reads it."
+      },
+      {
+        "line": 4,
+        "explanation": "Iterates over the list in order, rebinding `score` each time. The body runs four times, so the loop is O(n) in the number of scores."
+      },
+      {
+        "line": 5,
+        "explanation": "Accumulates into `total`. After the loop it holds the sum, 318."
+      },
+      {
+        "line": 6,
+        "explanation": "First test of the chain. The order matters: a score of 91 also passes the test on line 8, but that test is never reached."
+      },
+      {
+        "line": 7,
+        "explanation": "Runs only when line 6 is true. `print` puts a space between its arguments."
+      },
+      {
+        "line": 8,
+        "explanation": "Evaluated only when line 6 was false, so it effectively tests 80 <= score < 90."
+      },
+      {
+        "line": 9,
+        "explanation": "Runs for scores from 80 to 89. In this data that is only 85."
+      },
+      {
+        "line": 11,
+        "explanation": "The else branch, for every remaining score. Here that is 78 and 64."
+      },
+      {
+        "line": 13,
+        "explanation": "True division, so `average` is a float (79.5). An empty list would raise ZeroDivisionError here."
+      },
+      {
+        "line": 14,
+        "explanation": "Writes the label and the float to standard output."
+      }
+    ]
+  }
+}

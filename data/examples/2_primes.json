@@ -1,0 +1,149 @@
+{
+  "title": "Prime numbers: nested loops and break",
+  "beginner": {
+    "summary": "This program looks for prime numbers, which are numbers that only 1 and themselves divide evenly. It stops after it finds the first ten.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Makes a function, which is a named set of steps to use later. This one is given a number and answers whether it is prime."
+      },
+      {
+        "line": 2,
+        "explanation": "Checks for numbers below 2. They are never prime, so they are handled first."
+      },
+      {
+        "line": 3,
+        "explanation": "Answers \"no, not prime\" and leaves the function at once."
+      },
+      {
+        "line": 4,
+        "explanation": "Starts with 2, the smallest number that could divide evenly into ours."
+      },
+      {
+        "line": 5,
+        "explanation": "Repeats the steps below as long as the divisor times itself is not bigger than the number. Past that point there is nothing new to find."
+      },
+      {
+        "line": 6,
+        "explanation": "The % sign gives the remainder after dividing. A remainder of 0 means it divides evenly, so the number is not prime."
+      },
+      {
+        "line": 7,
+        "explanation": "It divided evenly, so the answer is \"no, not prime\". The function stops here."
+      },
+      {
+        "line": 8,
+        "explanation": "This divisor did not work, so move on to the next one."
+      },
+      {
+        "line": 9,
+        "explanation": "Nothing divided evenly, so the answer is \"yes, it is prime\"."
+      },
+      {
+        "line": 11,
+        "explanation": "Makes an empty list to collect the primes."
+      },
+      {
+        "line": 12,
+        "explanation": "Starts a loop that tries the numbers 1, 2, 3 and so on, up to 99."
+      },
+      {
+        "line": 13,
+        "explanation": "Uses the function from the top to ask whether this number is not prime."
+      },
+      {
+        "line": 14,
+        "explanation": "Skips the rest of the steps for this number and goes on to the next one."
+      },
+      {
+        "line": 15,
+        "explanation": "The number is prime, so add it to the end of the list."
+      },
+      {
+        "line": 16,
+        "explanation": "Checks whether the list has ten numbers in it yet."
+      },
+      {
+        "line": 17,
+        "explanation": "Ten is enough, so this leaves the loop early."
+      },
+      {
+        "line": 18,
+        "explanation": "Prints the ten primes that were found."
+      }
+    ]
+  },
+  "technical": {
+    "summary": "Tests candidates from 1 upward by trial division and stops as soon as ten primes are collected.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Defines a predicate on one int. The body does not run until line 13 calls it."
+      },
+      {
+        "line": 2,
+        "explanation": "Guard for 0, 1 and negative values, which the loop below would wrongly accept."
+      },
+      {
+        "line": 3,
+        "explanation": "Early return. Nothing after it runs for this call."
+      },
+      {
+        "line": 4,
+        "explanation": "Initializes the trial divisor at the smallest prime."
+      },
+      {
+        "line": 5,
+        "explanation": "Bounds the search at the square root of `number`, because a composite number must have a factor no larger than that. This makes the test O(√n) instead of O(n)."
+      },
+      {
+        "line": 6,
+        "explanation": "Divisibility test using the modulo operator."
+      },
+      {
+        "line": 7,
+        "explanation": "Returns from inside the loop on the first factor found, so even numbers finish after one step."
+      },
+      {
+        "line": 8,
+        "explanation": "Advances the divisor. Without this line the loop would never end."
+      },
+      {
+        "line": 9,
+        "explanation": "Reached only when the loop runs out without finding a factor."
+      },
+      {
+        "line": 11,
+        "explanation": "Binds `found` to a new empty list, which line 15 changes in place."
+      },
+      {
+        "line": 12,
+        "explanation": "Iterates lazily over 1 to 99. `range` leaves out its upper bound. The break on line 17 normally ends the loop first."
+      },
+      {
+        "line": 13,
+        "explanation": "Calls the predicate and inverts the result."
+      },
+      {
+        "line": 14,
+        "explanation": "Jumps straight back to the loop header on line 12, bypassing lines 15 to 17."
+      },
+      {
+        "line": 15,
+        "explanation": "Appends in place, in O(1) amortized time."
+      },
+      {
+        "line": 16,
+        "explanation": "Tests the stopping condition after each append, so the list can never grow past ten."
+      },
+      {
+        "line": 17,
+        "explanation": "Exits the for loop at once, with `candidate` at 29."
+      },
+      {
+        "line": 18,
+        "explanation": "Prints the list: 2, 3, 5, 7, 11, 13, 17, 19, 23, 29."
+      }
+    ]
+  }
+}

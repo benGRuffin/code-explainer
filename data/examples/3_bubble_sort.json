@@ -1,0 +1,117 @@
+{
+  "title": "Bubble sort: a loop inside a loop",
+  "beginner": {
+    "summary": "This program puts a list of numbers in order from smallest to largest. It does that by comparing neighbors and swapping any pair that is the wrong way around.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Makes a function that is given a list and sorts it."
+      },
+      {
+        "line": 2,
+        "explanation": "Finds the position of the last item. Positions start at 0, so this is one less than the length."
+      },
+      {
+        "line": 3,
+        "explanation": "Repeats as long as there is still an unsorted part of the list."
+      },
+      {
+        "line": 4,
+        "explanation": "Makes a note that nothing has been swapped yet in this round."
+      },
+      {
+        "line": 5,
+        "explanation": "Goes through each position in the unsorted part, from left to right."
+      },
+      {
+        "line": 6,
+        "explanation": "Compares an item with the one right after it. Are they in the wrong order?"
+      },
+      {
+        "line": 7,
+        "explanation": "Swaps the two items, so that the bigger one moves to the right."
+      },
+      {
+        "line": 8,
+        "explanation": "Makes a note that a swap happened in this round."
+      },
+      {
+        "line": 9,
+        "explanation": "After going through the list, checks whether there were no swaps at all."
+      },
+      {
+        "line": 10,
+        "explanation": "No swaps means that everything is in order, so stop early."
+      },
+      {
+        "line": 11,
+        "explanation": "The biggest item is now at the end of this part, so the unsorted part is one shorter."
+      },
+      {
+        "line": 12,
+        "explanation": "Hands the sorted list back."
+      },
+      {
+        "line": 14,
+        "explanation": "Sorts a list of five numbers and prints the result."
+      }
+    ]
+  },
+  "technical": {
+    "summary": "An in-place bubble sort with an early exit. Worst case O(n²) comparisons, and O(n) when the list is already sorted.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Defines the sort. It mutates the caller's list instead of making a copy."
+      },
+      {
+        "line": 2,
+        "explanation": "Index of the last unsorted element. For an empty list this is -1, so the loop below is skipped."
+      },
+      {
+        "line": 3,
+        "explanation": "Outer loop. Invariant: everything after index `last` is already in its final place."
+      },
+      {
+        "line": 4,
+        "explanation": "Resets the flag for this pass."
+      },
+      {
+        "line": 5,
+        "explanation": "Inner loop over 0 to last - 1, so that `i + 1` on line 6 stays inside the list."
+      },
+      {
+        "line": 6,
+        "explanation": "Uses a strict comparison, so equal elements are never swapped. That keeps the sort stable."
+      },
+      {
+        "line": 7,
+        "explanation": "Swap by tuple assignment. The right side is fully evaluated before either element is stored."
+      },
+      {
+        "line": 8,
+        "explanation": "Records that this pass changed something, so the list may still be unsorted."
+      },
+      {
+        "line": 9,
+        "explanation": "A pass without swaps proves that the list is sorted."
+      },
+      {
+        "line": 10,
+        "explanation": "Leaves the outer while loop. This is what gives O(n) on sorted input."
+      },
+      {
+        "line": 11,
+        "explanation": "Shrinks the unsorted range, since the pass moved its maximum to index `last`."
+      },
+      {
+        "line": 12,
+        "explanation": "Returns the same list object it was given, which lets line 14 print the result directly."
+      },
+      {
+        "line": 14,
+        "explanation": "Prints [1, 2, 5, 7, 9]."
+      }
+    ]
+  }
+}

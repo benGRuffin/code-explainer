@@ -1,0 +1,61 @@
+{
+  "title": "Factorial: a function that calls itself",
+  "beginner": {
+    "summary": "This program prints the factorial of 1 to 5. The factorial of 4, for example, is 4 × 3 × 2 × 1 = 24. The function finds it by calling itself with smaller and smaller numbers.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Makes a function that is given a number, called `n`."
+      },
+      {
+        "line": 3,
+        "explanation": "Checks for the simplest case. When `n` is 1 or less, there is nothing left to multiply."
+      },
+      {
+        "line": 4,
+        "explanation": "Answers 1 and stops calling itself."
+      },
+      {
+        "line": 5,
+        "explanation": "Multiplies `n` by the answer for the next smaller number. To get that answer, the function calls itself. This is called recursion."
+      },
+      {
+        "line": 7,
+        "explanation": "Starts a loop that counts 1, 2, 3, 4, 5."
+      },
+      {
+        "line": 8,
+        "explanation": "Prints the number next to its factorial."
+      }
+    ]
+  },
+  "technical": {
+    "summary": "Computes factorials by linear recursion and prints a table for 1 to 5.",
+    "lines": [
+      {
+        "line": 1,
+        "explanation": "Defines a recursive function on one int."
+      },
+      {
+        "line": 3,
+        "explanation": "Base case. Without it the recursion would go on until Python raises RecursionError."
+      },
+      {
+        "line": 4,
+        "explanation": "Ends the recursion. It also gives 1 for 0, which is the usual definition of 0!."
+      },
+      {
+        "line": 5,
+        "explanation": "Recursive step. The product is worked out only after the inner call returns, so this uses O(n) stack frames and O(n) multiplications."
+      },
+      {
+        "line": 7,
+        "explanation": "Iterates over 1 to 5. `range` leaves out its upper bound."
+      },
+      {
+        "line": 8,
+        "explanation": "Calls the function from scratch for each number, so no earlier result is reused."
+      }
+    ]
+  }
+}
