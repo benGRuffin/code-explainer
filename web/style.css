@@ -170,7 +170,7 @@ h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-s
 .map { margin: 0 0 24px; }
 .map h3 { margin: 0; font: 600 16px/1.5 var(--code-font); }
 .facts { margin: 0 0 8px; color: var(--soft-ink); font-size: 15px; }
-.facts .dead { color: var(--bad); }
+.dead { color: var(--bad); }
 .picture { overflow-x: auto; }
 .picture svg { display: block; max-width: none !important; margin: 0 auto; }
 .legend { margin: 0 0 12px; color: var(--soft-ink); font-size: 14px; }

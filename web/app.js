@@ -132,13 +132,15 @@ const lineRange = ({ line, lastLine }) => lastLine > line ? `${line}–${lastLin
 
 function showWalk() {
   const source = state.code.split("\n");
+  const dead = new Set(state.result.graphs.flatMap((graph) => graph.unreachableLines));
   $("walk").replaceChildren(...state.result.lines.map((entry) => {
     const button = make("button");
     button.type = "button";
     button.dataset.line = entry.line;
     const body = make("span");
     const [label, style] = KIND_LABELS[entry.kind] || [];
-    if (label) body.append(make("span", `kind ${style}`, label));
+    if (dead.has(entry.line)) body.append(make("span", "kind dead", "Can never run"));
+    else if (label) body.append(make("span", `kind ${style}`, label));
     const text = make("span", "text");
     text.append(make("code", "", source.slice(entry.line - 1, entry.lastLine).join("\n").trim()));
     body.append(text);
@@ -324,6 +326,21 @@ function selectLine(line, from) {
 
 function selectNode(node) { highlight(node.lines, [node.id], "map"); }
 
+// Scrolls the panels around an element, but not the page, which would jump away
+// from what the user clicked when the panels are stacked in a narrow window.
+function reveal(element) {
+  for (let box = element.parentElement; box; box = box.parentElement) {
+    if (!box.matches(".scroll, .picture")) continue;
+    const inner = element.getBoundingClientRect();
+    const outer = box.getBoundingClientRect();
+    const margin = 12;
+    if (inner.top < outer.top) box.scrollTop -= outer.top - inner.top + margin;
+    else if (inner.bottom > outer.bottom) box.scrollTop += inner.bottom - outer.bottom + margin;
+    if (inner.left < outer.left) box.scrollLeft -= outer.left - inner.left + margin;
+    else if (inner.right > outer.right) box.scrollLeft += inner.right - outer.right + margin;
+  }
+}
+
 function highlight(lines, nodeIds, from) {
   for (const line of state.marked) editor.removeLineClass(line, "wrap", "lit");
   state.marked = lines.filter((n) => n <= editor.lineCount())
@@ -338,14 +355,14 @@ function highlight(lines, nodeIds, from) {
     const lit = wanted.has(Number(button.dataset.line));
     button.classList.toggle("lit", lit);
     button.setAttribute("aria-pressed", String(lit));
-    if (lit && first && from !== "walk") button.scrollIntoView({ block: "nearest" });
+    if (lit && first && from !== "walk") reveal(button);
     if (lit) first = false;
   }
 
   for (const element of $("maps").querySelectorAll("[data-node]")) {
     const lit = nodeIds.includes(element.dataset.node);
     element.classList.toggle("lit", lit);
-    if (lit && from !== "map") element.scrollIntoView({ block: "nearest", inline: "nearest" });
+    if (lit && from !== "map") reveal(element);
   }
 }
 
