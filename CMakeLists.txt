@@ -24,6 +24,7 @@ add_library(explainer_core STATIC
     src/lexer.cpp
     src/parser.cpp
     src/cfg.cpp
+    src/analysis.cpp
 )
 target_include_directories(explainer_core PUBLIC src)
 # SYSTEM hides warnings from third-party code.
@@ -39,6 +40,7 @@ add_executable(all_tests
     tests/test_main.cpp
     tests/test_parser.cpp
     tests/test_cfg.cpp
+    tests/test_analysis.cpp
 )
 target_link_libraries(all_tests PRIVATE explainer_core)
 # Where the tests find tests/samples.

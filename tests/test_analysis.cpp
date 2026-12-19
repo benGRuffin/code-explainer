@@ -80,8 +80,8 @@ TEST_CASE("analysis: a box for try/except marks the numbers as approximate") {
     CHECK(a.unreachableLines.empty());
 }
 
-// Two independent ways to count must agree on random programs: E - N + 2, and
-// one plus the extra edges that leave each reachable decision.
+// The formula must give the same number as counting decisions directly: one plus
+// the extra edges that leave each reachable node.
 TEST_CASE("analysis: E - N + 2 agrees with counting decisions on random programs") {
     std::mt19937 rng(277);
     auto pick = [&rng](int n) { return static_cast<int>(rng() % static_cast<unsigned>(n)); };
