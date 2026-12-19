@@ -50,6 +50,15 @@ json readBody(const httplib::Request& request, httplib::Response& response) {
 
 void addRoutes(httplib::Server& server, Explainer& explainer, const std::filesystem::path& root) {
     server.set_payload_max_length(kMaxRequestBytes);
+    // httplib lets two programs share a port. Then a second copy of this app would
+    // seem to start, and the browser could reach either one. Ask for the port alone.
+    server.set_socket_options([](socket_t socket) {
+#ifdef _WIN32
+        httplib::set_socket_opt(socket, SOL_SOCKET, SO_EXCLUSIVEADDRUSE, 1);
+#else
+        httplib::set_socket_opt(socket, SOL_SOCKET, SO_REUSEADDR, 1);
+#endif
+    });
     server.set_default_headers({
         {"Cache-Control", "no-cache"},
         {"X-Content-Type-Options", "nosniff"},

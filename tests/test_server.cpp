@@ -32,6 +32,7 @@ public:
     }
 
     httplib::Client client() const { return httplib::Client("127.0.0.1", port_); }
+    int port() const { return port_; }
 
 private:
     std::filesystem::path root_;
@@ -92,6 +93,14 @@ TEST_CASE("server: the deepest allowed nesting fits on a worker thread") {
     const auto r = client.Post("/api/analyze", withCode(blocks), "application/json");
     REQUIRE(r);
     CHECK(json::parse(r->body)["ok"] == true);
+}
+
+TEST_CASE("server: a second copy on the same port says so instead of starting") {
+    RunningApp app;
+    httplib::Server second;
+    ce::Explainer explainer(ce::curlPost, {});
+    ce::addRoutes(second, explainer, PROJECT_DIR);
+    CHECK_FALSE(second.bind_to_port("127.0.0.1", app.port()));
 }
 
 TEST_CASE("server: bad requests and other web sites are refused") {
