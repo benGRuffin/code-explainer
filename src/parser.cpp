@@ -1,5 +1,7 @@
 #include "parser.hpp"
 
+#include "text.hpp"
+
 #include <algorithm>
 #include <format>
 #include <unordered_set>
@@ -106,8 +108,7 @@ private:
             case Tok::End: return "the end of the block";
             default: break;
         }
-        const std::string text(t.text.substr(0, 30));
-        return std::format("'{}'", text.substr(0, text.find('\n')));
+        return std::format("'{}'", clip(t.text.substr(0, t.text.find('\n')), 30));
     }
 
     [[noreturn]] void fail(const std::string& message) const { failAt(pos_, message); }

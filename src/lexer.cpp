@@ -362,7 +362,9 @@ private:
         const int length = first >= 0xF0 ? 4 : first >= 0xE0 ? 3 : first >= 0xC0 ? 2 : 1;
         std::uint32_t cp = length == 1 ? 0xFEFF : first & (0xFF >> (length + 1));
         for (int i = 1; i < length; ++i) {
-            cp = (cp << 6) | (static_cast<unsigned char>(peek(i)) & 0x3F);
+            const auto next = static_cast<unsigned char>(peek(i));
+            if ((next & 0xC0) != 0x80) fail("the code contains a character that is not text");
+            cp = (cp << 6) | (next & 0x3F);
         }
         if (isForbiddenCodePoint(cp)) {
             const bool quoteLike = cp >= 0x2018 && cp <= 0x201F;

@@ -25,6 +25,13 @@ add_library(explainer_core STATIC
     src/parser.cpp
     src/cfg.cpp
     src/analysis.cpp
+    src/mermaid.cpp
+    src/settings.cpp
+    src/claude_client.cpp
+    src/curl_post.cpp
+    src/explain.cpp
+    src/api.cpp
+    src/text.cpp
 )
 target_include_directories(explainer_core PUBLIC src)
 # SYSTEM hides warnings from third-party code.
@@ -41,6 +48,8 @@ add_executable(all_tests
     tests/test_parser.cpp
     tests/test_cfg.cpp
     tests/test_analysis.cpp
+    tests/test_explain.cpp
+    tests/test_api.cpp
 )
 target_link_libraries(all_tests PRIVATE explainer_core)
 # Where the tests find tests/samples.
