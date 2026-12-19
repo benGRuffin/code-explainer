@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <iostream>
 #include <string_view>
+#include <vector>
 
 namespace {
 
@@ -33,8 +34,8 @@ int main(int argc, char* argv[]) {
     }
     try {
         const std::filesystem::path root = findProjectFolder();
-        ce::Explainer explainer(ce::curlPost, ce::loadExamples(root / "data" / "examples"));
-        if (!ce::runServer(explainer, root, port)) {
+        const std::vector<ce::Example> examples = ce::loadExamples(root / "data" / "examples");
+        if (!ce::runServer(examples, root, port)) {
             std::cerr << "Port " << port << " is already in use. Is the app running in another "
                       << "window? If not, try another port: code_explainer --port " << port + 1
                       << "\n";

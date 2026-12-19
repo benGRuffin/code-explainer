@@ -1,7 +1,6 @@
 #include "server.hpp"
 
 #include "api.hpp"
-#include "settings.hpp"
 
 #include <httplib.h>
 #include <nlohmann/json.hpp>
@@ -22,15 +21,14 @@ void refuse(httplib::Response& response, int status, const std::string& message)
 }
 
 // The page only ever talks to this computer. A request that names any other host
-// comes from a web site trying to reach this app, perhaps to spend the user's AI
-// credit, so it is refused.
+// comes from a web site trying to reach this app, so it is refused.
 bool comesFromThisComputer(const httplib::Request& request) {
     const std::string host = request.get_header_value("Host");
     const std::string name = host.substr(0, host.find(':'));
     return name == "localhost" || name == "127.0.0.1";
 }
 
-// Reads {"code": "...", ...}. Returns null JSON after refusing a bad request.
+// Reads {"code": "..."}. Returns null JSON after refusing a bad request.
 // Other sites cannot send this content type without permission, which this
 // server never gives.
 json readBody(const httplib::Request& request, httplib::Response& response) {
@@ -48,7 +46,8 @@ json readBody(const httplib::Request& request, httplib::Response& response) {
 
 } // namespace
 
-void addRoutes(httplib::Server& server, Explainer& explainer, const std::filesystem::path& root) {
+void addRoutes(httplib::Server& server, const std::vector<Example>& examples,
+               const std::filesystem::path& root) {
     server.set_payload_max_length(kMaxRequestBytes);
     // httplib lets two programs share a port. Then a second copy of this app would
     // seem to start, and the browser could reach either one. Ask for the port alone.
@@ -72,47 +71,31 @@ void addRoutes(httplib::Server& server, Explainer& explainer, const std::filesys
         return httplib::Server::HandlerResponse::Handled;
     });
 
-    server.Get("/api/examples", [&explainer](const httplib::Request&, httplib::Response& response) {
+    server.Get("/api/examples", [&examples](const httplib::Request&, httplib::Response& response) {
         json list = json::array();
-        for (const Example& e : explainer.examples()) {
+        for (const Example& e : examples) {
             list.push_back({{"title", e.title}, {"code", e.code}});
         }
         response.set_content(list.dump(), kJson);
     });
 
-    server.Post("/api/analyze", [](const httplib::Request& request, httplib::Response& response) {
+    server.Post("/api/analyze",
+                [&examples](const httplib::Request& request, httplib::Response& response) {
         const json body = readBody(request, response);
         if (body.is_null()) return;
-        response.set_content(analyzeToJson(body["code"].get<std::string>()), kJson);
-    });
-
-    server.Post("/api/explain",
-                [&explainer, &root](const httplib::Request& request, httplib::Response& response) {
-        const json body = readBody(request, response);
-        if (body.is_null()) return;
-        const std::string code = body["code"].get<std::string>();
-        if (!isValidCode(code)) return refuse(response, 400, "This code has an error in it.");
-        const bool technical = body.contains("level") && body["level"] == "technical";
-        // The settings are read each time, so a new key works without a restart.
-        const Explanations e =
-            explainer.explain(code, technical ? Level::Technical : Level::Beginner,
-                              readSettings(root / ".env"));
-        response.set_content(explanationsToJson(e), kJson);
+        response.set_content(analyzeToJson(body["code"].get<std::string>(), examples), kJson);
     });
 
     server.set_mount_point("/", (root / "web").string());
 }
 
-bool runServer(Explainer& explainer, const std::filesystem::path& root, int port) {
+bool runServer(const std::vector<Example>& examples, const std::filesystem::path& root, int port) {
     httplib::Server server;
-    addRoutes(server, explainer, root);
+    addRoutes(server, examples, root);
     if (!server.bind_to_port("127.0.0.1", port)) return false;
-    const bool hasKey = !readSettings(root / ".env").apiKey.empty();
     std::cout << "Code Explainer is running. Open this address in a browser:\n\n"
               << "    http://localhost:" << port << "\n\n"
-              << "AI explanations: "
-              << (hasKey ? "on" : "off (no key in .env; the built-in examples still have them)")
-              << "\nPress Ctrl+C, or Stop in CLion, to quit." << std::endl;
+              << "Press Ctrl+C, or Stop in CLion, to quit." << std::endl;
     server.listen_after_bind();
     return true;
 }

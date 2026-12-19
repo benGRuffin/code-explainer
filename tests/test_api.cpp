@@ -80,7 +80,6 @@ TEST_CASE("api 6: a syntax error names its line") {
     CHECK(j["ok"] == false);
     CHECK(j["error"]["line"] == 3);
     CHECK(j["error"]["message"].get<std::string>().contains("expected ':'"));
-    CHECK_FALSE(ce::isValidCode(sample("06_syntax_error.py")));
 }
 
 TEST_CASE("api: too much code is refused with a message") {

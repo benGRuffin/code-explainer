@@ -1,5 +1,5 @@
 // Writes a control-flow graph as Mermaid text, which the page turns into a
-// picture. The diagram comes only from the graph. No AI is involved.
+// picture. The diagram comes only from the graph.
 #pragma once
 
 #include "analysis.hpp"

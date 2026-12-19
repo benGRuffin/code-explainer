@@ -26,10 +26,8 @@ add_library(explainer_core STATIC
     src/cfg.cpp
     src/analysis.cpp
     src/mermaid.cpp
-    src/settings.cpp
-    src/claude_client.cpp
-    src/curl_post.cpp
     src/explain.cpp
+    src/examples.cpp
     src/api.cpp
     src/text.cpp
 )

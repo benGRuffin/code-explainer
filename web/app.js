@@ -16,9 +16,10 @@ const KIND_LABELS = {
 const state = {
   result: null,        // the answer for `code`
   code: "",            // the code that the page is showing results for
-  answers: {},         // explanations by level, for `code`
   round: 0,            // goes up with each run, so late answers can be ignored
-  marked: [],          // editor lines that are highlighted
+  lines: [],           // line numbers that are highlighted
+  nodeIds: [],         // flowchart boxes that are highlighted
+  marked: [],          // the editor's own names for those lines
 };
 
 const editor = CodeMirror.fromTextArea($("editor"), {
@@ -87,10 +88,9 @@ async function run() {
     }
     state.result = result;
     state.code = code;
-    showWalk();
+    showWalk();  // first, so that it is there even if the drawing fails
     showWarnings();
-    // The two halves do not wait for each other, and either one may fail alone.
-    await Promise.all([showMaps(round), showExplanations(round)]);
+    await showMaps(round);
   } catch (error) {
     if (round !== state.round) return;
     setStatus($("map-status"));
@@ -102,11 +102,10 @@ async function run() {
 
 function clearResults() {
   state.result = null;
-  state.answers = {};
   highlight([], []);
   editor.eachLine((line) => { editor.removeLineClass(line, "wrap", "wrong"); });
-  for (const id of ["error", "summary", "walk-empty", "map-empty"]) $(id).hidden = true;
-  for (const id of ["walk", "walk-status", "map-status", "warnings", "maps"]) $(id).replaceChildren();
+  for (const id of ["error", "credit", "summary", "walk-empty", "map-empty"]) $(id).hidden = true;
+  for (const id of ["walk", "credit", "map-status", "warnings", "maps"]) $(id).replaceChildren();
   for (const id of ["walk-panel", "map-panel"]) $(id).classList.remove("stale");
 }
 
@@ -130,10 +129,20 @@ function showCodeError({ line, message }) {
 
 const lineRange = ({ line, lastLine }) => lastLine > line ? `${line}–${lastLine}` : `${line}`;
 
+// Both wordings are already here, so switching between them asks the server nothing.
 function showWalk() {
-  const source = state.code.split("\n");
-  const dead = new Set(state.result.graphs.flatMap((graph) => graph.unreachableLines));
-  $("walk").replaceChildren(...state.result.lines.map((entry) => {
+  const { lines, graphs, summary } = state.result;
+  const level = currentLevel();
+  const dead = new Set(graphs.flatMap((graph) => graph.unreachableLines));
+
+  $("credit").textContent = summary
+    ? "Written in advance for this example."
+    : "Worked out from the code by fixed rules. They say what a line does, not why it is there.";
+  $("credit").hidden = false;
+  $("summary").replaceChildren(...withCode(summary ? summary[level] : ""));
+  $("summary").hidden = !summary;
+
+  $("walk").replaceChildren(...lines.map((entry) => {
     const button = make("button");
     button.type = "button";
     button.dataset.line = entry.line;
@@ -142,7 +151,7 @@ function showWalk() {
     if (dead.has(entry.line)) body.append(make("span", "kind dead", "Can never run"));
     else if (label) body.append(make("span", `kind ${style}`, label));
     const text = make("span", "text");
-    text.append(make("code", "", source.slice(entry.line - 1, entry.lastLine).join("\n").trim()));
+    text.append(...withCode(entry[level]));
     body.append(text);
     button.append(make("span", "number", lineRange(entry)), body);
     button.addEventListener("click", () => selectLine(entry.line, "walk"));
@@ -150,43 +159,7 @@ function showWalk() {
     item.append(button);
     return item;
   }));
-}
-
-async function showExplanations(round) {
-  const level = currentLevel();
-  let answer = state.answers[level];
-  if (!answer) {
-    setStatus($("walk-status"), make("p", "working", "Writing the explanations"));
-    try {
-      answer = await ask("/api/explain", { code: state.code, level });
-    } catch (error) {
-      answer = { ok: false, message: error.message };
-    }
-    if (round !== state.round || !state.result) return;
-    if (answer.ok) state.answers[level] = answer;
-    if (level !== currentLevel()) return;  // the user switched while we waited
-  }
-  if (!answer.ok) {
-    const notice = make("div", "notice", answer.message);
-    const retry = make("button", "", "Try again");
-    retry.type = "button";
-    retry.addEventListener("click", () => showExplanations(state.round));
-    notice.append(retry);
-    setStatus($("walk-status"), notice);
-    $("summary").hidden = true;
-    showWalk();  // back to the plain code, so old wording is not left behind
-    return;
-  }
-  const credit = answer.source === "saved"
-    ? "These explanations were written in advance for this example."
-    : "Written by Claude, an AI, which can make mistakes. The flowchart is worked out from the code.";
-  setStatus($("walk-status"), make("p", "credit", credit));
-  $("summary").replaceChildren(...withCode(answer.summary));
-  $("summary").hidden = !answer.summary;
-  for (const button of $("walk").querySelectorAll("button")) {
-    button.querySelector(".text").replaceChildren(
-      ...withCode(answer.lines[button.dataset.line] || "No explanation came back for this line."));
-  }
+  highlight(state.lines, state.nodeIds, "code");  // keeps the choice when the wording changes
 }
 
 // ---- flowchart ----
@@ -342,6 +315,7 @@ function reveal(element) {
 }
 
 function highlight(lines, nodeIds, from) {
+  Object.assign(state, { lines, nodeIds });
   for (const line of state.marked) editor.removeLineClass(line, "wrap", "lit");
   state.marked = lines.filter((n) => n <= editor.lineCount())
     .map((n) => editor.addLineClass(n - 1, "wrap", "lit"));
@@ -371,7 +345,7 @@ function highlight(lines, nodeIds, from) {
 $("run").addEventListener("click", run);
 
 for (const input of document.querySelectorAll("input[name=level]")) {
-  input.addEventListener("change", () => { if (state.result) showExplanations(state.round); });
+  input.addEventListener("change", () => { if (state.result) showWalk(); });
 }
 
 // After an edit, the old results no longer match the line numbers.
@@ -383,7 +357,6 @@ editor.on("change", () => {
   $("run").disabled = false;
   $("walk-panel").classList.add("stale");
   $("map-panel").classList.add("stale");
-  setStatus($("walk-status"));
   setStatus($("map-status"), make("p", "notice", "The code has changed. Press Explain code to update."));
 });
 

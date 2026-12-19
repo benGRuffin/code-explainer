@@ -1,5 +1,4 @@
-// The web server over a real local connection, with the AI still replaced by a
-// fake.
+// The web server over a real local connection.
 #include "helpers.hpp"
 #include "server.hpp"
 
@@ -18,10 +17,8 @@ class RunningApp {
 public:
     RunningApp()
         : root_(PROJECT_DIR),
-          explainer_([](const ce::HttpRequest&) {
-              return ce::HttpReply{ce::HttpReply::Problem::Timeout, 0, ""};
-          }, ce::loadExamples(root_ / "data" / "examples")) {
-        ce::addRoutes(server_, explainer_, root_);
+          examples_(ce::loadExamples(root_ / "data" / "examples")) {
+        ce::addRoutes(server_, examples_, root_);
         port_ = server_.bind_to_any_port("127.0.0.1");
         thread_ = std::thread([this] { server_.listen_after_bind(); });
         server_.wait_until_ready();
@@ -36,7 +33,7 @@ public:
 
 private:
     std::filesystem::path root_;
-    ce::Explainer explainer_;
+    std::vector<ce::Example> examples_;
     httplib::Server server_;
     int port_ = 0;
     std::thread thread_;
@@ -62,7 +59,7 @@ TEST_CASE("server: it gives out the page and its libraries") {
 TEST_CASE("server: files outside web/ are not given out") {
     RunningApp app;
     auto client = app.client();
-    for (const char* path : {"/../.env.example", "/..%2f.env.example", "/%2e%2e/README.md",
+    for (const char* path : {"/../.gitignore", "/..%2f.gitignore", "/%2e%2e/README.md",
                              "/../CMakeLists.txt", "/..\\CMakeLists.txt"}) {
         CAPTURE(path);
         const auto r = client.Get(path);
@@ -78,9 +75,9 @@ TEST_CASE("server: code goes in, graphs and explanations come out") {
     CHECK(json::parse(analysis->body)["graphs"].size() == 1);
 
     const json examples = json::parse(client.Get("/api/examples")->body);
-    const auto saved = client.Post("/api/explain", withCode(examples[0]["code"]), "application/json");
+    const auto saved = client.Post("/api/analyze", withCode(examples[0]["code"]), "application/json");
     REQUIRE(saved);
-    CHECK(json::parse(saved->body)["source"] == "saved");
+    CHECK(json::parse(saved->body).contains("summary"));  // only the examples have one
 }
 
 TEST_CASE("server: the deepest allowed nesting fits on a worker thread") {
@@ -98,8 +95,7 @@ TEST_CASE("server: the deepest allowed nesting fits on a worker thread") {
 TEST_CASE("server: a second copy on the same port says so instead of starting") {
     RunningApp app;
     httplib::Server second;
-    ce::Explainer explainer(ce::curlPost, {});
-    ce::addRoutes(second, explainer, PROJECT_DIR);
+    ce::addRoutes(second, {}, PROJECT_DIR);
     CHECK_FALSE(second.bind_to_port("127.0.0.1", app.port()));
 }
 
@@ -108,7 +104,6 @@ TEST_CASE("server: bad requests and other web sites are refused") {
     auto client = app.client();
     CHECK(client.Post("/api/analyze", "{", "application/json")->status == 400);
     CHECK(client.Post("/api/analyze", "{\"code\": 5}", "application/json")->status == 400);
-    CHECK(client.Post("/api/explain", withCode("if"), "application/json")->status == 400);
     CHECK(client.Post("/api/analyze", withCode("x = 1"), "text/plain")->status == 415);
     const httplib::Headers elsewhere{{"Host", "evil.example"}};
     CHECK(client.Get("/api/examples", elsewhere)->status == 403);

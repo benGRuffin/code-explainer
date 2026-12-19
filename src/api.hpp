@@ -1,19 +1,17 @@
-// The two answers the page asks for, as JSON text.
+// The answer that the page asks for, as JSON text.
 #pragma once
 
-#include "explain.hpp"
+#include "examples.hpp"
 
 #include <string>
+#include <vector>
 
 namespace ce {
 
-// The graphs, the analysis and the links between lines and nodes. Never throws:
-// bad code gives {"ok": false, "error": {"line": ..., "message": ...}}.
-std::string analyzeToJson(const std::string& source);
-
-std::string explanationsToJson(const Explanations& explanations);
-
-// True when the code is valid, so that only real code is sent to the AI.
-bool isValidCode(const std::string& source);
+// The graphs, the analysis, an explanation of each line, and the links between
+// lines and nodes. Code that matches one of `examples` gets that example's own
+// explanations. Never throws for bad code, which gives
+// {"ok": false, "error": {"line": ..., "message": ...}}.
+std::string analyzeToJson(const std::string& source, const std::vector<Example>& examples = {});
 
 } // namespace ce

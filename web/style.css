@@ -100,7 +100,6 @@ h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-s
 .notice { margin: 0 0 12px; padding: 10px 12px; border-radius: 6px; background: #e6eef6; }
 .notice.bad { color: var(--bad); background: var(--bad-paper); }
 #code-panel > .notice { margin: 12px 14px; }
-.notice button { display: block; margin-top: 8px; }
 
 .working { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; color: var(--soft-ink); }
 .working::before {
@@ -129,7 +128,7 @@ h2 { margin: 0; padding: 10px 14px; border-bottom: 1px solid var(--line); font-s
 
 /* ---- walkthrough ---- */
 #summary { margin: 0 0 12px; }
-.credit { margin: 0 0 12px; color: var(--soft-ink); font-size: 14px; }
+#credit { margin: 0 0 12px; color: var(--soft-ink); font-size: 14px; }
 #walk { margin: 0; padding: 0; list-style: none; }
 #walk button {
   display: grid;

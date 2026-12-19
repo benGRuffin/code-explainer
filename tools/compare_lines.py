@@ -59,6 +59,8 @@ def problem(expected, result):
             boxes[node["id"]] = node["lines"]
     for entry in result["lines"]:
         line, node = entry["line"], entry["node"]
+        if not entry["beginner"] or not entry["technical"]:
+            return f"line {line} has no explanation"
         if result["nodeOfLine"][str(line)] != node or line not in boxes[node]:
             return f"line {line} and its box {node} do not point at each other"
     return None

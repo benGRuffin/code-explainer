@@ -61,20 +61,27 @@ json graphToJson(const Graph& g, int index) {
 
 } // namespace
 
-std::string analyzeToJson(const std::string& source) {
+std::string analyzeToJson(const std::string& source, const std::vector<Example>& examples) {
     try {
         checkSize(source);
-        const FlowChart chart = buildFlowChart(parseProgram(source));
+        const Program program = parseProgram(source);
+        const FlowChart chart = buildFlowChart(program);
+        const Example* example = findExample(examples, source);
+        const std::map<int, Explanation> explanations = example ? example->lines : explainLines(program);
+
         json graphs = json::array();
         for (int i = 0; i < static_cast<int>(chart.graphs.size()); ++i) {
             graphs.push_back(graphToJson(chart.graphs[i], i));
         }
         json lines = json::array();
         for (const CodeLine& l : chart.lines) {
+            const Explanation& e = explanations.at(l.line);
             lines.push_back({{"line", l.line},
                              {"lastLine", l.lastLine},
                              {"node", nodeId(l.node)},
-                             {"kind", kindName(chart.graphs[l.node.graph].nodes[l.node.node].kind)}});
+                             {"kind", kindName(chart.graphs[l.node.graph].nodes[l.node.node].kind)},
+                             {"beginner", e.beginner},
+                             {"technical", e.technical}});
         }
         json nodeOfLine = json::object();
         for (const auto& [line, ref] : chart.nodeOfLine) {
@@ -84,36 +91,20 @@ std::string analyzeToJson(const std::string& source) {
         for (const Warning& w : chart.warnings) {
             warnings.push_back({{"line", w.line}, {"message", w.message}});
         }
-        return write({{"ok", true},
-                      {"empty", chart.lines.empty()},
-                      {"graphs", graphs},
-                      {"lines", lines},
-                      {"nodeOfLine", nodeOfLine},
-                      {"warnings", warnings}});
+        json result{{"ok", true},
+                    {"empty", chart.lines.empty()},
+                    {"graphs", graphs},
+                    {"lines", lines},
+                    {"nodeOfLine", nodeOfLine},
+                    {"warnings", warnings}};
+        if (example) {
+            result["summary"] = {{"beginner", example->summary.beginner},
+                                 {"technical", example->summary.technical}};
+        }
+        return write(result);
     } catch (const SyntaxError& e) {
         return write({{"ok", false},
                       {"error", {{"line", e.line()}, {"column", e.column()}, {"message", e.what()}}}});
-    }
-}
-
-std::string explanationsToJson(const Explanations& e) {
-    if (!e.ok) return write({{"ok", false}, {"problem", e.problem}, {"message", e.message}});
-    json lines = json::object();
-    for (const auto& [line, text] : e.lines) lines[std::to_string(line)] = text;
-    return write({{"ok", true},
-                  {"source", e.source},
-                  {"summary", e.summary},
-                  {"lines", lines},
-                  {"missing", e.missing}});
-}
-
-bool isValidCode(const std::string& source) {
-    try {
-        checkSize(source);
-        parseProgram(source);
-        return true;
-    } catch (const SyntaxError&) {
-        return false;
     }
 }
 
