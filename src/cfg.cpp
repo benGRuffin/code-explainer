@@ -1,6 +1,7 @@
 #include "cfg.hpp"
 
 #include <algorithm>
+#include <optional>
 #include <utility>
 
 namespace ce {
@@ -79,6 +80,8 @@ private:
         switch (s.kind) {
             case StmtKind::Docstring: return in;
             case StmtKind::If: return ifStatement(s, in);
+            case StmtKind::While:
+            case StmtKind::For: return loop(s, in);
             default: return {{addAfter(in, simpleKind(s), s.text, s.header, s.facts), ""}};
         }
     }
@@ -105,6 +108,23 @@ private:
         const int merge = add(NodeKind::Merge, "", {});
         connect(out, merge);
         return {{merge, ""}};
+    }
+
+    // A header node, a back edge from the end of the body, and an exit edge.
+    LooseEnds loop(const Stmt& s, const LooseEnds& in) {
+        const bool isFor = s.kind == StmtKind::For;
+        const int header = addAfter(in, NodeKind::Loop, s.text, s.header, s.facts);
+        const std::optional<bool> constant = s.facts.constant;
+
+        connect(block(s.clauses[0].body, branch(header, isFor ? "next" : "True", constant != false)),
+                header);
+
+        LooseEnds out = branch(header, isFor ? "done" : "False", constant != true);
+        if (s.elseLine > 0) {
+            chart_.nodeOfLine.emplace(s.elseLine, NodeRef{index_, header});
+            out = block(s.orelse, out);
+        }
+        return out;
     }
 
     // One side of a test. A side that can never be taken, as with `if False:`,

@@ -57,3 +57,33 @@ TEST_CASE("lines: comments, blank lines and docstrings have no node") {
     CHECK(chart.nodeOfLine.size() == 1);
     CHECK(chart.nodeOfLine.contains(5));
 }
+
+TEST_CASE("graph 2: a for loop has a back edge to its header and an exit edge") {
+    const auto chart = chartOf(sample("02_for_accumulator.py"));
+    const ce::Graph& g = chart.graphs[0];
+    CHECK(countKind(g, NodeKind::Loop) == 1);
+    CHECK(edgesOf(g) == Edges{"1 -> 2", "2 -done-> 4", "2 -next-> 3", "3 -> 2", "4 -> End",
+                              "Start -> 1"});
+}
+
+TEST_CASE("graph: a while loop leaves when its test is false") {
+    const auto chart = chartOf("n = 3\nwhile n > 0:\n    n -= 1\nprint(n)\n");
+    CHECK(edgesOf(chart.graphs[0]) == Edges{"1 -> 2", "2 -False-> 4", "2 -True-> 3", "3 -> 2",
+                                            "4 -> End", "Start -> 1"});
+}
+
+TEST_CASE("graph: both branches of an if inside a loop lead back to the header") {
+    const auto chart = chartOf("for x in xs:\n    if x:\n        a = 1\n    else:\n        a = 2\n");
+    const ce::Graph& g = chart.graphs[0];
+    CHECK(hasEdge(g, "3 -> Merge"));
+    CHECK(hasEdge(g, "5 -> Merge"));
+    CHECK(hasEdge(g, "Merge -> 1"));
+    CHECK(hasEdge(g, "1 -done-> End"));
+}
+
+TEST_CASE("graph: `while True` has no False edge") {
+    const auto chart = chartOf("while True:\n    tick()\nafter = 1\n");
+    const ce::Graph& g = chart.graphs[0];
+    CHECK_FALSE(hasEdge(g, "1 -False-> 3"));
+    CHECK(hasEdge(g, "2 -> 1"));
+}
