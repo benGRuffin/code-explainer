@@ -1,0 +1,15 @@
+# secrets
+.env
+
+# build output
+build/
+cmake-build-*/
+
+# editors
+.idea/
+.vscode/
+*.swp
+
+# Python used only by the optional checking scripts
+__pycache__/
+*.pyc
